@@ -212,9 +212,10 @@ make integration    # unit and integration tests against a throwaway PostgreSQL
 make mutation       # gremlins, failing below 70%
 make vulncheck      # govulncheck
 make secrets        # Gitleaks
+make text-check     # banned-character and UTF-8 scan, after its own test suite
 ```
 
-Tool versions pin in the Makefile and run through `go run`, so nothing needs installing beyond Go and Docker. The CI workflow pins each action to a commit SHA rather than a tag, so a moved tag cannot change what runs.
+Tool versions pin in the Makefile and run through `go run`, so the Go targets need nothing installed beyond Go and Docker. `make text-check` needs Linux or WSL: it runs in bash with GNU grep, coreutils and the `C.UTF-8` locale, and its tests read `/proc`. It refuses to run without GNU grep, because BusyBox grep reports a file it could not read as clean. The CI runner and WSL ship everything it needs. It does not run on macOS, which lacks `/proc` and ships BSD tools. The CI workflow pins each action to a commit SHA rather than a tag, so a moved tag cannot change what runs.
 
 ---
 

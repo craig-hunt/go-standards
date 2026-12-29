@@ -25,6 +25,9 @@ jobs:
       - name: Lint
         run: make lint
 
+      - name: text characters
+        run: make text-check
+
   tests:
     name: unit and integration tests
     runs-on: ubuntu-latest
