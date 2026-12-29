@@ -13,8 +13,16 @@ readonly container="go-standards-test-$$-${RANDOM}"
 password="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
 readonly password
 
+# --volumes takes the anonymous data volume the image creates. With --force,
+# Docker answers success for a container that never got created, so any
+# failure, such as a daemon that stopped answering, fails the run.
 cleanup() {
-  docker rm --force "${container}" >/dev/null 2>&1 || true
+  local status=$? output
+  if ! output="$(docker rm --force --volumes "${container}" 2>&1)"; then
+    echo "could not remove the test container ${container}: ${output}" >&2
+    exit 2
+  fi
+  exit "${status}"
 }
 trap cleanup EXIT
 

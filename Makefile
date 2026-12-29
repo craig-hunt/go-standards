@@ -1,6 +1,6 @@
 GO ?= go
 
-GOLANGCI_LINT_VERSION := v2.13.2
+GOLANGCI_LINT_VERSION := v2.16.0
 GREMLINS_VERSION := v0.6.0
 GOVULNCHECK_VERSION := v1.8.0
 GITLEAKS_VERSION := v8.30.1
@@ -15,9 +15,18 @@ GOVULNCHECK := $(GO) run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION
 GITLEAKS := $(GO) run github.com/zricethezav/gitleaks/v8@$(GITLEAKS_VERSION)
 WITH_TEST_POSTGRES := bash ./scripts/with-test-postgres.sh
 
-.PHONY: verify format-check vet lint test integration mutation vulncheck secrets
+.PHONY: verify format-check vet lint text-check test integration mutation vulncheck secrets script-test image-smoke
 
-verify: format-check vet lint test integration mutation vulncheck secrets
+verify: format-check vet lint text-check script-test test integration mutation vulncheck secrets image-smoke
+
+text-check:
+	@# Characters that mark machine drafting, in comments and documentation as
+	@# much as in prose. Characters only: the text watermark lives in word
+	@# choice and leaves no character behind, so a pass says nothing about it.
+	@# Files that are not UTF-8 text get reported too, since the search reads
+	@# only UTF-8.
+	bash scripts/check-text-characters.test.sh
+	bash scripts/check-text-characters.sh .
 
 format-check:
 	@unformatted="$$(gofmt -l .)"; if [ -n "$$unformatted" ]; then echo "$$unformatted"; exit 1; fi
@@ -43,3 +52,9 @@ vulncheck:
 
 secrets:
 	$(GITLEAKS) dir --redact --verbose .
+
+script-test:
+	bash ./scripts/docker-scripts.test.sh
+
+image-smoke:
+	bash ./scripts/image-smoke.sh
