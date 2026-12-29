@@ -28,6 +28,9 @@ jobs:
       - name: text characters
         run: make text-check
 
+      - name: Docker script tests
+        run: make script-test
+
   tests:
     name: unit and integration tests
     runs-on: ubuntu-latest
@@ -68,3 +71,12 @@ jobs:
         run: make vulncheck
       - name: Committed secrets
         run: make secrets
+
+  image:
+    name: image smoke test
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build, migrate and probe the image
+        run: make image-smoke
