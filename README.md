@@ -212,9 +212,12 @@ make integration    # unit and integration tests against a throwaway PostgreSQL
 make mutation       # gremlins, failing below 70%
 make vulncheck      # govulncheck
 make secrets        # Gitleaks
+make script-test    # tests the Docker scripts against stand-ins for docker and curl
+make image-smoke    # builds the image, checks its numeric non-root user, migrates and probes readiness
+make text-check     # banned-character and UTF-8 scan, after its own test suite
 ```
 
-Tool versions pin in the Makefile and run through `go run`, so nothing needs installing beyond Go and Docker. The CI workflow pins each action to a commit SHA rather than a tag, so a moved tag cannot change what runs.
+Tool versions pin in the Makefile and run through `go run`, so the Go targets need nothing installed beyond Go and Docker. `make text-check` needs Linux or WSL: it runs in bash with GNU grep, sed, find and coreutils, whose `realpath` checks where links lead, and the `C.UTF-8` locale, and refuses to run without that locale. `make image-smoke` also needs `curl` and `jq`, and `make script-test` needs `jq`. The CI runner and WSL ship everything these need. None of them runs on macOS, which ships BSD tools. The CI workflow pins each action to a commit SHA rather than a tag, so a moved tag cannot change what runs.
 
 ---
 

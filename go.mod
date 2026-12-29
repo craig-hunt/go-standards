@@ -1,6 +1,6 @@
 module github.com/craig-hunt/go-standards
 
-go 1.27.1
+go 1.27.5
 
 require github.com/jackc/pgx/v5 v5.13.0
 
